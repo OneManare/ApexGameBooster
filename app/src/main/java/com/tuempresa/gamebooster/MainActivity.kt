@@ -4,16 +4,6 @@
  * Este archivo contiene la aplicación completa de Game Booster en un solo archivo Kotlin
  * utilizando Jetpack Compose para una interfaz moderna, con colores vibrantes (Estilo Cyber-Gamer),
  * animaciones fluidas y funcionalidades reales de Android.
- *
- * REQUISITOS EN ANDROIDMANIFEST.XML para compilar en GitHub Actions:
- * <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
- * <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
- * <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
- *
- * PARA COMPILAR EN GITHUB ACTIONS (.github/workflows/build.yml):
- * 1. Sube este código a app/src/main/java/com/tuempresa/gamebooster/MainActivity.kt
- * 2. Asegúrate de tener habilitado Jetpack Compose en tu build.gradle.
- * 3. GitHub Actions usará `./gradlew assembleDebug` para generar tu APK listo para instalar.
  */
 
 package com.tuempresa.gamebooster
@@ -104,7 +94,7 @@ fun GameBoosterScreen() {
     var currentFps by remember { mutableStateOf(60) }
     var ramUsagePercent by remember { mutableStateOf(getRamUsage(context)) }
     var freedRamMb by remember { mutableStateOf(0L) }
-    
+
     // Estados de las herramientas
     var dndEnabled by remember { mutableStateOf(false) }
     var backgroundAppsPaused by remember { mutableStateOf(false) }
@@ -121,7 +111,6 @@ fun GameBoosterScreen() {
                 frameCount++
                 val diff = frameTimeNanos - lastTime
                 if (diff >= 1_000_000_000L) {
-                    // Actualizamos los FPS cada segundo
                     currentFps = frameCount.coerceIn(1, 120)
                     frameCount = 0
                     lastTime = frameTimeNanos
@@ -213,18 +202,17 @@ fun GameBoosterScreen() {
                         isBoosting = true
                         statusMessage = "Cerrando procesos en segundo plano..."
                         delay(800)
-                        
-                        // Liberación real de procesos en segundo plano
+
                         val beforeRam = getAvailableRamMb(context)
                         killBackgroundApps(context)
                         backgroundAppsPaused = true
-                        
+
                         statusMessage = "Liberando memoria RAM..."
                         delay(1000)
                         val afterRam = getAvailableRamMb(context)
                         freedRamMb = (afterRam - beforeRam).coerceAtLeast(128L)
                         ramUsagePercent = getRamUsage(context)
-                        
+
                         statusMessage = "Activando modo No Molestar..."
                         toggleDoNotDisturb(context, true)
                         dndEnabled = true
@@ -295,7 +283,6 @@ fun GameBoosterScreen() {
                     toggleDoNotDisturb(context, enabled)
                     dndEnabled = enabled
                 } else {
-                    // Abrir configuración de permisos si el usuario no lo ha concedido
                     val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
                     context.startActivity(intent)
                 }
@@ -362,7 +349,6 @@ fun BoostCircleWidget(
             .size(210.dp)
             .clickable { onBoostClick() }
     ) {
-        // Anillo de progreso circular
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawArc(
                 color = CardDark,
@@ -380,18 +366,13 @@ fun BoostCircleWidget(
             )
         }
 
-        // Botón central
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(150.dp)
                 .shadow(16.dp, CircleShape, ambientColor = ringColor, spotColor = ringColor)
                 .clip(CircleShape)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(CardDark, BgDark)
-                    )
-                )
+                .background(Brush.verticalGradient(listOf(CardDark, BgDark)))
                 .border(2.dp, ringColor.copy(alpha = 0.6f), CircleShape)
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -483,11 +464,6 @@ fun FeatureToggleCard(
     }
 }
 
-// --- FUNCIONES DE OPTIMIZACIÓN REAL DE ANDROID ---
-
-/**
- * Calcula el porcentaje actual de memoria RAM en uso.
- */
 fun getRamUsage(context: Context): Float {
     val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
     val memoryInfo = ActivityManager.MemoryInfo()
@@ -496,9 +472,6 @@ fun getRamUsage(context: Context): Float {
     return (used.toFloat() / memoryInfo.totalMem.toFloat()).coerceIn(0f, 1f)
 }
 
-/**
- * Obtiene la memoria RAM disponible en Megabytes (MB).
- */
 fun getAvailableRamMb(context: Context): Long {
     val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
     val memoryInfo = ActivityManager.MemoryInfo()
@@ -506,9 +479,6 @@ fun getAvailableRamMb(context: Context): Long {
     return memoryInfo.availMem / (1024 * 1024)
 }
 
-/**
- * Detiene procesos en segundo plano permitidos por el sistema Android.
- */
 fun killBackgroundApps(context: Context) {
     try {
         val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
@@ -523,9 +493,6 @@ fun killBackgroundApps(context: Context) {
     }
 }
 
-/**
- * Verifica si la aplicación tiene permiso para controlar el modo No Molestar.
- */
 fun hasNotificationPolicyAccess(context: Context): Boolean {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -535,9 +502,6 @@ fun hasNotificationPolicyAccess(context: Context): Boolean {
     }
 }
 
-/**
- * Activa o desactiva el modo No Molestar para silenciar notificaciones.
- */
 fun toggleDoNotDisturb(context: Context, enable: Boolean) {
     try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

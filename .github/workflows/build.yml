@@ -1,9 +1,7 @@
 name: Build Android APK
 on:
 push:
-branches:
-- main
-- master
+branches: [ main, master ]
 workflow_dispatch:
 jobs:
 build:
@@ -11,20 +9,27 @@ runs-on: ubuntu-latest
 steps:
 - name: Checkout code
 uses: actions/checkout@v4
+
 - name: Set up JDK 17
 uses: actions/setup-java@v4
 with:
 java-version: "17"
-distribution: "temurin"
+distribution: "temurin" 
+
+- name: Install Gradle if wrapper is missing
+run: |
+if [ ! -f "./gradlew" ]; then
+sudo apt-get update && sudo apt-get install -y gradle
+fi
 - name: Build Debug APK
 run: |
-if [ -f "./gradlew" ]; then 
+if [ -f "./gradlew" ]; then
 chmod +x ./gradlew
-./gradlew assembleDebug --no-daemon
+./gradlew assembleDebug
 else
-gradle assembleDebug --no-daemon
+gradle assembleDebug
 fi
-- name: Upload APK Artifact
+- name: Upload APK artifact
 uses: actions/upload-artifact@v4
 with:
 name: ApexGameBooster-Debug-APK
